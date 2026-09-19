@@ -1,0 +1,180 @@
+# PROJECT REPORT & TECHNICAL DOCUMENTATION
+
+**PROJECT TITLE:** AIRTIGHT — Next-Gen 3D & Photorealistic Sneaker E-Commerce Platform  
+**DOMAIN:** Full-Stack Web Development, 3D Graphics & E-Commerce  
+**DEVELOPER:** Kunal Sharma  
+**TECH STACK:** React 18, Vite, Three.js, Python FastAPI, SQLite, Vanilla CSS  
+
+---
+
+## 1. ABSTRACT / EXECUTIVE SUMMARY
+
+**AIRTIGHT** is an advanced full-stack e-commerce web application engineered for the modern footwear and streetwear industry. Departing from traditional static catalog-based shopping experiences, AIRTIGHT merges **real-time Three.js 3D computer graphics**, **high-definition photorealistic sneaker imagery**, and **interactive customization workflows** with an end-to-end purchasing engine.
+
+The platform provides a dual-view shopping experience where customers can toggle between ultra-high-resolution Nike studio photography and a real-time 3D raycasting customizer to personalize shoe uppers, accents, and soles. The platform is backed by a high-performance Python FastAPI backend, SQLite database with automated schema migration, JWT-based secure authentication, and a payment gateway supporting live Indian UPI QR code generation, Luhn-validated card payments, and Cash on Delivery with full 18% GST tax computation.
+
+---
+
+## 2. PROBLEM STATEMENT & OBJECTIVES
+
+### 2.1 The Problem
+- Traditional online sneaker stores rely on static 2D images that fail to communicate genuine silhouette depth, material finishes, and 360-degree angles.
+- Custom footwear configuration typically requires slow, server-rendered preview images or clunky plugins.
+- Most student and portfolio e-commerce projects lack realistic end-to-end checkout flows adapted for modern payment methods like UPI deep linking and QR generation.
+
+### 2.2 Project Objectives
+1. **Interactive 3D & Photorealism**: Build a responsive 3D shoe customizer using Three.js with raycasting panel selection, alongside a photorealistic floating hero with cursor-tracking parallax.
+2. **Dual-View Experience**: Seamlessly switch between official Nike studio photography and real-time 3D models on product pages.
+3. **Editorial Street Culture**: Integrate an editorial lookbook masonry gallery showcasing streetwear culture, innovation, and on-foot lifestyle photography.
+4. **End-to-End Commerce Engine**: Implement user authentication (JWT), dynamic cart management, inventory validation, Indian tax (18% GST) calculation, and UPI/card checkout.
+5. **Robust Architecture & Testing**: Maintain high code quality with 100% test coverage across all core backend services.
+
+---
+
+## 3. SYSTEM ARCHITECTURE
+
+AIRTIGHT follows a decoupled **Client-Server Architecture**:
+
+```
++-------------------------------------------------------------------+
+|                        CLIENT (BROWSER)                           |
+|  +-------------------------------------------------------------+  |
+|  |             React 18 + Vite Frontend Application            |  |
+|  |  - Three.js 3D Canvas (Raycasting & Extrusion Geometry)     |  |
+|  |  - Photorealistic Parallax Physics Stage                   |  |
+|  |  - React Router DOM & Context API State Management          |  |
+|  |  - Vanilla CSS Design System (Laptop-First Responsive)      |  |
+|  +-------------------------------------------------------------+  |
++---------------------------------+---------------------------------+
+                                  |
+               HTTP REST API Calls | (JSON / JWT Bearer Tokens)
+                                  v
++-------------------------------------------------------------------+
+|                        BACKEND SERVER                             |
+|  +-------------------------------------------------------------+  |
+|  |                  Python FastAPI Framework                   |  |
+|  |  - RESTful Endpoints: /api/products, /api/cart, /api/checkout| |
+|  |  - JWT Authentication & PBKDF2-HMAC-SHA256 Password Hashing |  |
+|  |  - Indian Payment Gateway Simulation (UPI QR & Luhn Card)  |  |
+|  |  - Indian GST 18% Tax & Free Shipping Computation Logic     |  |
+|  +------------------------------------------------------------ -+  |
+|                                 |                                 |
+|                         SQLite Database                           |
+|  (products, users, cart_items, orders, order_items tables)        |
++-------------------------------------------------------------------+
+```
+
+---
+
+## 4. KEY MODULES & FEATURES
+
+### 4.1 Photorealistic Floating Hero Sneaker
+- **Cursor Tracking Parallax**: Uses normalized mathematical coordinates `(normX, normY)` to dynamically tilt the sneaker up to 16° on the Y-axis and 12° on the X-axis in real time.
+- **Dynamic Contact Shadow**: Realistic radial gradient shadow that scales and changes opacity inversely with hover height.
+- **Hero Mode Toggle**: Instant switch between **"Real HD Photo"** and **"3D Customizer"**.
+
+### 4.2 Three.js 3D Customizer Lab
+- **Procedural 3D Mesh Generation**: Sneakers are constructed via extruded 2D curves (outsole, midsole, upper, toecap, tongue, collar, laces, swoosh) without heavy external `.glb` files.
+- **Interactive Raycasting**: Users can click directly on the 3D model canvas to select and recolor specific panels (`upper`, `accent`, `sole`).
+- **360° Studio Controls**: Drag-to-spin with physics inertia, step arrows (±45°), and auto-rotation toggle.
+
+### 4.3 Nike Editorial Lookbook & Streetwear Vault
+- Curated masonry gallery featuring high-fashion Nike photography from Tokyo, New York, and global skate scenes.
+- Dynamic category filter pills (*All Stories, Streetwear, On-Foot, Innovation, Heritage*).
+
+### 4.4 Comprehensive Product Catalogue
+- 14 authentic Nike sneaker models across Men, Women, Kids, and Unisex categories.
+- Real prices in Indian Rupees (₹), discount tags, stock availability, size matrix (UK 6–12), and colorway swatch dots.
+
+### 4.5 Indian Checkout & Payment Gateway Engine
+- **UPI Deep Linking & Live QR Code**: Generates standard `upi://pay?pa=...&am=...&tn=...` deep links and live scannable QR codes for seamless mobile testing.
+- **Luhn Algorithm Card Validation**: Detects Visa, Mastercard, and Amex card brands with Luhn checksum validation, expiry verification, and CVV checks.
+- **Cash on Delivery (COD)**: Capped at ₹20,000 orders.
+- **Indian Taxation**: Accurate 18% GST calculation with free delivery threshold at ₹9,999.
+
+---
+
+## 5. DATABASE DESIGN & SCHEMA
+
+The application uses an SQLite relational database (`airtight.db`) with foreign key constraints:
+
+1. **`users`**: `id`, `name`, `email`, `password_hash`, `created_at`
+2. **`products`**: `id`, `slug`, `name`, `subtitle`, `category`, `price_paise`, `mrp_paise`, `badge`, `rating`, `image_url`, `upper_color`, `accent_color`, `sole_color`, `description`, `created_at`
+3. **`cart_items`**: `id`, `user_id`, `product_id`, `size`, `qty`, `colorway_json`, `created_at`
+4. **`orders`**: `id`, `order_no`, `user_id`, `status`, `subtotal_paise`, `gst_paise`, `shipping_paise`, `total_paise`, `shipping_name`, `shipping_phone`, `shipping_address`, `shipping_city`, `shipping_pincode`, `payment_method`, `payment_ref`, `created_at`
+5. **`order_items`**: `id`, `order_id`, `product_id`, `name`, `subtitle`, `image_url`, `size`, `qty`, `unit_price_paise`, `line_total_paise`, `colorway_json`
+
+---
+
+## 6. TECHNOLOGY STACK SPECIFICATIONS
+
+| Layer | Technology | Version | Purpose |
+|---|---|---|---|
+| **Frontend UI** | React | 18.3.1 | Component-based reactive user interface |
+| **Frontend Build** | Vite | 5.4.8 | Lightning-fast development & production bundling |
+| **3D Graphics** | Three.js | 0.166.1 | WebGL rendering, 3D meshes, lighting, raycasting |
+| **Styling** | Vanilla CSS | CSS3 | Custom token-driven design system with dark modes & glassmorphism |
+| **Routing** | React Router | 6.26.2 | Client-side routing and protected routes |
+| **QR Generation** | qrcode.react | 3.1.0 | Real-time vector QR code rendering for UPI |
+| **Backend API** | Python / FastAPI | 0.115+ | Asynchronous RESTful backend services |
+| **ASGI Server** | Uvicorn | 0.30+ | High-performance asynchronous HTTP server |
+| **Database** | SQLite3 | 3.x | Lightweight relational storage with migrations |
+| **Security** | PyJWT / PBKDF2 | - | JWT authentication & cryptographically salted hashing |
+
+---
+
+## 7. TESTING & QUALITY ASSURANCE
+
+### 7.1 Automated Unit Tests (100% Pass Rate)
+- **75 Automated Unit Tests** executed via Python `unittest`:
+  - `TestCardValidation`: Luhn checksum, card brand detection (Visa/Mastercard/Amex), expiry dates.
+  - `TestCart`: Colorway line separation, quantity merging, stock bounds.
+  - `TestGateway`: UPI success/failure states, COD limits, card declines.
+  - `TestTotals`: Indian rupee formatting, 18% GST calculation, free shipping thresholds.
+  - `TestTokens & TestUsers`: JWT signature validation, tampering prevention, password hashing.
+  - `ApiFlowTest`: End-to-end shopping journeys from registration to order fulfillment.
+
+### 7.2 Frontend Static Lint & Error Boundaries
+- Clean component tree with zero lint warnings (`verify_frontend.py`).
+- Global React `ErrorBoundary` ensuring seamless error recovery and crash prevention.
+
+---
+
+## 8. STEP-BY-STEP RUNNING GUIDE
+
+### 1. Prerequisites
+- Python 3.10+
+- Node.js 18+ & npm
+
+### 2. Backend Setup & Startup
+```bash
+cd airtight-store/backend
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python3 -m app.seed
+uvicorn app.main:app --port 8000 --reload
+```
+
+### 3. Frontend Setup & Startup
+```bash
+cd airtight-store/frontend
+npm install
+npm run dev
+```
+
+### 4. Access URLs
+- **Storefront**: `http://localhost:5173`
+- **FastAPI Interactive Docs (Swagger)**: `http://localhost:8000/docs`
+
+---
+
+## 9. CONCLUSION & FUTURE SCOPE
+
+AIRTIGHT demonstrates how modern web standards, procedural 3D graphics, and photorealistic design elevate digital retail experiences. By combining lightweight 3D technology with rich editorial photography and localized payment infrastructure, it delivers a flagship-tier e-commerce solution.
+
+**Future Enhancements:**
+- WebXR / Augmented Reality (AR) shoe try-on using mobile device cameras.
+- AI-driven personalized sneaker recommendation engine.
+- Production payment gateway webhooks (Razorpay / Stripe live modes).
+- User profile dashboard with real-time order shipment tracking.
