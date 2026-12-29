@@ -34,7 +34,7 @@ jobs:
             -d '{"name":"CI Shopper","email":"shopper@example.test","password":"ciShopper4195"}' > /dev/null
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8000/api/auth/register \
             -H 'Content-Type: application/json' \
-            -d '{"name":"CI Shopper","email":"shopper@example.test","password":"ciShopper4195"}')" = 422
+            -d '{"name":"CI Shopper","email":"shopper@example.test","password":"ciShopper4195"}')" = 409
           docker rm -f airtight
           start_app
           curl -fsS http://localhost:8000/api/auth/login \
