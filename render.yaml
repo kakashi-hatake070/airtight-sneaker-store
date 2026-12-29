@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: airtight-sneaker-store
+    runtime: docker
+    plan: starter
+    healthCheckPath: /api/health
+    disk:
+      name: airtight-sqlite
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: AIRTIGHT_DB
+        value: /var/data/airtight.db
+      - key: AIRTIGHT_SECRET
+        generateValue: true
