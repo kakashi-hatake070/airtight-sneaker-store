@@ -112,7 +112,7 @@ Expiry must be a future `MM/YY`. CVV is three digits, or four for an Amex number
 ## 5. How it is put together
 
 ```
-nike/
+airtight-sneaker-store/
 ├── backend/
 │   ├── app/
 │   │   ├── db.py         SQLite schema, connections, and every query
