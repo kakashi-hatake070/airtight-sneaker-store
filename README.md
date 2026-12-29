@@ -31,7 +31,7 @@ MongoDB server to install and no `.env` file to fill in.
 **Terminal 1 — the Python backend**
 
 ```bash
-cd airtight-store/backend
+cd backend
 python3 -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
@@ -45,7 +45,7 @@ Visit `http://127.0.0.1:8000/api/health` and you should get `{"status":"ok","pro
 **Terminal 2 — the React frontend**
 
 ```bash
-cd airtight-store/frontend
+cd frontend
 npm install
 npm run dev
 ```
@@ -112,7 +112,7 @@ Expiry must be a future `MM/YY`. CVV is three digits, or four for an Amex number
 ## 5. How it is put together
 
 ```
-airtight-store/
+nike/
 ├── backend/
 │   ├── app/
 │   │   ├── db.py         SQLite schema, connections, and every query
