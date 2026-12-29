@@ -373,4 +373,22 @@ _DIST = os.path.join(
 )
 if os.path.isdir(_DIST):
     from fastapi.staticfiles import StaticFiles
-    app.mount("/", StaticFiles(directory=_DIST, html=True), name="frontend")
+    from starlette.exceptions import HTTPException as StarletteHTTPException
+
+    class StorefrontFiles(StaticFiles):
+        async def get_response(self, path, scope):
+            try:
+                return await super().get_response(path, scope)
+            except StarletteHTTPException as exc:
+                if exc.status_code != 404 or scope["method"] not in {"GET", "HEAD"}:
+                    raise
+                if path == "api" or path.startswith(("api/", "assets/")):
+                    raise
+                if not any(
+                    key == b"accept" and b"text/html" in value
+                    for key, value in scope["headers"]
+                ):
+                    raise
+                return await super().get_response("index.html", scope)
+
+    app.mount("/", StorefrontFiles(directory=_DIST, html=True), name="frontend")
