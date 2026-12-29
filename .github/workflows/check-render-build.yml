@@ -1,0 +1,39 @@
+name: Verify deployment container
+
+on:
+  push:
+    branches: [deploy/render]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: docker build -t airtight-test .
+      - name: Check routes and SQLite persistence
+        run: |
+          docker volume create airtight-data
+          start_app() {
+            docker run -d --name airtight -p 127.0.0.1:8000:8000 \
+              -v airtight-data:/var/data \
+              -e AIRTIGHT_DB=/var/data/airtight.db \
+              -e AIRTIGHT_SECRET=ci-only-test-key airtight-test
+            curl -fsS --retry 20 --retry-all-errors --retry-delay 1 http://localhost:8000/api/health
+          }
+          start_app
+          curl -fsS -H 'Accept: text/html' http://localhost:8000/shop | grep -qi '<!doctype html>'
+          test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Accept: text/html' http://localhost:8000/api/not-found)" = 404
+          curl -fsS http://localhost:8000/api/auth/register \
+            -H 'Content-Type: application/json' \
+            -d '{"name":"CI Shopper","email":"shopper@example.test","password":"ciShopper4195"}' > /dev/null
+          docker rm -f airtight
+          start_app
+          curl -fsS http://localhost:8000/api/auth/login \
+            -H 'Content-Type: application/json' \
+            -d '{"email":"shopper@example.test","password":"ciShopper4195"}' > /dev/null
+      - if: failure()
+        run: docker logs airtight
