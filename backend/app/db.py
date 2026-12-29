@@ -126,8 +126,14 @@ def connection(path=None):
 
     Commits on clean exit, rolls back if the body raises.
     """
-    conn = sqlite3.connect(path or DB_PATH)
-    conn.row_factory = sqlite3.Row
+    remote_url = os.environ.get("TURSO_DATABASE_URL")
+    if path is None and remote_url:
+        from .remote_db import RemoteConnection
+
+        conn = RemoteConnection(remote_url, os.environ["TURSO_AUTH_TOKEN"])
+    else:
+        conn = sqlite3.connect(path or DB_PATH)
+        conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
     try:
         yield conn
@@ -157,16 +163,15 @@ def row_to_dict(row):
 # --------------------------------------------------------------------------
 
 def create_user(conn, name, email, password_hash):
-    """Insert a user and return the new row. Raises ValueError if the email
-    is already registered (SQLite raises IntegrityError on the UNIQUE index)."""
-    try:
-        cur = conn.execute(
-            "INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)",
-            (name.strip(), email.strip().lower(), password_hash),
-        )
-    except sqlite3.IntegrityError as exc:
-        raise ValueError("An account with that email already exists.") from exc
-    return get_user_by_id(conn, cur.lastrowid)
+    """Insert a user and reject duplicate email addresses."""
+    row = conn.execute(
+        "INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?) "
+        "ON CONFLICT(email) DO NOTHING RETURNING id",
+        (name.strip(), email.strip().lower(), password_hash),
+    ).fetchone()
+    if row is None:
+        raise ValueError("An account with that email already exists.")
+    return get_user_by_id(conn, row["id"])
 
 
 def get_user_by_email(conn, email):
