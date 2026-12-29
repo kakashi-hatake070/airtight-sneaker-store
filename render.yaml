@@ -2,14 +2,12 @@ services:
   - type: web
     name: airtight-sneaker-store
     runtime: docker
-    plan: starter
+    plan: free
     healthCheckPath: /api/health
-    disk:
-      name: airtight-sqlite
-      mountPath: /var/data
-      sizeGB: 1
     envVars:
-      - key: AIRTIGHT_DB
-        value: /var/data/airtight.db
+      - key: TURSO_DATABASE_URL
+        sync: false
+      - key: TURSO_AUTH_TOKEN
+        sync: false
       - key: AIRTIGHT_SECRET
         generateValue: true
