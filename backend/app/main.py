@@ -359,7 +359,7 @@ def order_detail(order_no: str, user=Depends(current_user)):
 def health():
     with db.connection() as conn:
         count = conn.execute("SELECT COUNT(*) AS n FROM products").fetchone()["n"]
-    return {"status": "ok", "products": count, "database": os.path.basename(db.DB_PATH)}
+    return {"status": "ok", "products": count, "database": "libSQL" if os.environ.get("TURSO_DATABASE_URL") else os.path.basename(db.DB_PATH)}
 
 
 # --------------------------------------------------------------------------
