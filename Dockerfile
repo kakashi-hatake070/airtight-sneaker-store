@@ -13,4 +13,4 @@ RUN pip install -r requirements.txt
 COPY backend/app/ ./app/
 COPY --from=frontend /build/dist /app/frontend/dist
 EXPOSE 8000
-CMD ["sh", "-c", ": \"${AIRTIGHT_SECRET:?Set AIRTIGHT_SECRET}\" \"${AIRTIGHT_DB:?Set AIRTIGHT_DB}\" && exec uvicorn app.main:app --host 0.0.0.0 --port \"${PORT:-8000}\""]
+CMD ["sh", "-c", ": \"${AIRTIGHT_SECRET:?Set AIRTIGHT_SECRET}\" && if [ -n \"$TURSO_DATABASE_URL\" ]; then : \"${TURSO_AUTH_TOKEN:?Set TURSO_AUTH_TOKEN}\"; else : \"${AIRTIGHT_DB:?Set AIRTIGHT_DB or configure Turso}\"; fi && exec uvicorn app.main:app --host 0.0.0.0 --port \"${PORT:-8000}\""]
